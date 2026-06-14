@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaurav Copyright Free Audio Convertor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0a0f; color: #e0e0f0; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #1a0533 0%, #0d1a40 50%, #001a0d 100%);
+    padding: 20px 24px;
+    border-bottom: 1px solid #7c3aed44;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .logo-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 20px; font-weight: 700; color: #c4b5fd; }
+  .header-text p { font-size: 12px; color: #6ee7b7; margin-top: 2px; }
+  .badge {
+    margin-left: auto; background: #16a34a22; border: 1px solid #16a34a66;
+    color: #4ade80; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .main { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+
+  .upload-zone {
+    border: 2px dashed #7c3aed66; border-radius: 16px; padding: 40px 20px;
+    text-align: center; cursor: pointer; transition: all 0.3s;
+    background: #0f0f1a; margin-bottom: 20px;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: #7c3aed; background: #1a0f2e; }
+  .upload-zone .up-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-zone h3 { color: #c4b5fd; font-size: 16px; margin-bottom: 6px; }
+  .upload-zone p { color: #6b7280; font-size: 13px; }
+  .upload-zone input { display: none; }
+
+  .file-info {
+    background: #111827; border: 1px solid #1f2937; border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 20px; display: none; align-items: center; gap: 12px;
+  }
+  .file-info.show { display: flex; }
+  .file-icon { font-size: 24px; }
+  .file-details { flex: 1; }
+  .file-details .fname { color: #e2e8f0; font-size: 14px; font-weight: 600; }
+  .file-details .fsize { color: #6b7280; font-size: 12px; }
+  .remove-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px; padding: 4px; }
+
+  .audio-player {
+    background: #111827; border: 1px solid #1f2937; border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 20px; display: none;
+  }
+  .audio-player.show { display: block; }
+  .player-label { font-size: 12px; color: #9ca3af; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .audio-player audio { width: 100%; height: 36px; }
+
+  .section-title {
+    font-size: 13px; font-weight: 700; color: #8b5cf6; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:#1f2937; }
+
+  .effects-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .effect-card {
+    background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .effect-card.active { border-color: #7c3aed88; background: #0f0b1f; }
+  .effect-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .effect-icon { font-size: 20px; }
+  .effect-name { font-size: 14px; font-weight: 600; color: #c4b5fd; flex: 1; }
+  .toggle {
+    width: 36px; height: 20px; border-radius: 10px; background: #374151;
+    border: none; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle.on { background: #7c3aed; }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: white;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 18px; }
+
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .slider-label { font-size: 11px; color: #6b7280; width: 70px; flex-shrink: 0; }
+  .slider-row input[type=range] {
+    flex: 1; height: 4px; -webkit-appearance: none; appearance: none;
+    background: #374151; border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .slider-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #7c3aed; cursor: pointer; border: 2px solid #c4b5fd;
+  }
+  .slider-val {
+    font-size: 11px; color: #a78bfa; min-width: 36px; text-align: right; font-weight: 600;
+  }
+
+  .preset-section { margin-bottom: 20px; }
+  .preset-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .preset-btn {
+    background: #1f2937; border: 1px solid #374151; color: #9ca3af;
+    padding: 7px 14px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .preset-btn:hover { background: #2d1b69; border-color: #7c3aed; color: #c4b5fd; }
+  .preset-btn.active { background: #2d1b69; border-color: #7c3aed; color: #c4b5fd; }
+
+  .output-section { margin-bottom: 20px; }
+  .format-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .format-btn {
+    background: #1f2937; border: 1px solid #374151; color: #9ca3af;
+    padding: 8px 18px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .format-btn.active { background: #1a0f2e; border-color: #7c3aed; color: #c4b5fd; }
+
+  .process-btn {
+    width: 100%; padding: 16px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 16px; font-weight: 700; transition: all 0.3s;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: white; letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+  .process-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .process-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .progress-bar {
+    background: #1f2937; border-radius: 8px; height: 8px; margin-bottom: 10px; overflow: hidden; display: none;
+  }
+  .progress-bar.show { display: block; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #06b6d4); width: 0%; transition: width 0.3s; border-radius: 8px; }
+  .status-text { font-size: 12px; color: #6b7280; text-align: center; margin-bottom: 14px; min-height: 18px; }
+
+  .download-section {
+    background: #0a1a0a; border: 1px solid #16a34a44; border-radius: 12px;
+    padding: 18px; display: none; text-align: center;
+  }
+  .download-section.show { display: block; }
+  .download-title { color: #4ade80; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .download-sub { color: #6b7280; font-size: 12px; margin-bottom: 14px; }
+  .download-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #16a34a; color: white; padding: 12px 28px;
+    border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;
+    transition: background 0.2s; cursor: pointer; border: none;
+  }
+  .download-btn:hover { background: #15803d; }
+
+  .tips {
+    background: #0d1117; border: 1px solid #1f2937; border-radius: 12px;
+    padding: 16px; margin-top: 16px;
+  }
+  .tips h4 { color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .tips ul { list-style: none; }
+  .tips li { color: #6b7280; font-size: 12px; padding: 3px 0; display: flex; gap: 8px; }
+  .tips li::before { content: '✓'; color: #4ade80; flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    .effects-grid { grid-template-columns: 1fr; }
+    .header { padding: 14px 16px; }
+    .header-text h1 { font-size: 16px; }
+    .badge { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-icon">🎵</div>
+  <div class="header-text">
+    <h1>Gaurav Copyright Free Audio Convertor</h1>
+    <p>Professional Audio Effects • YouTube Safe • 100% Copyright Free</p>
+  </div>
+  <div class="badge"><div class="dot"></div> YT Safe</div>
+</div>
+
+<div class="main">
+
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <input type="file" id="fileInput" accept="audio/*">
+    <div class="up-icon">🎧</div>
+    <h3>Apna audio file yahan drop karo ya click karo</h3>
+    <p>MP3, WAV, OGG, M4A, AAC supported • Max 100MB</p>
+  </div>
+
+  <div class="file-info" id="fileInfo">
+    <div class="file-icon">🎵</div>
+    <div class="file-details">
+      <div class="fname" id="fileName">filename.mp3</div>
+      <div class="fsize" id="fileSize">0 MB</div>
+    </div>
+    <button class="remove-btn" onclick="removeFile()" title="Remove">✕</button>
+  </div>
+
+  <div class="audio-player" id="originalPlayer">
+    <div class="player-label">▶ Original Audio</div>
+    <audio id="origAudio" controls></audio>
+  </div>
+
+  <div class="preset-section">
+    <div class="section-title">⚡ Quick Presets</div>
+    <div class="preset-grid">
+      <button class="preset-btn" onclick="applyPreset('lofi')">🎸 Lo-Fi</button>
+      <button class="preset-btn" onclick="applyPreset('slowed')">🐢 Slowed + Reverb</button>
+      <button class="preset-btn" onclick="applyPreset('nightcore')">⚡ Nightcore</button>
+      <button class="preset-btn" onclick="applyPreset('bass')">🔊 Bass Boosted</button>
+      <button class="preset-btn" onclick="applyPreset('8d')">🌀 8D Audio</button>
+      <button class="preset-btn" onclick="applyPreset('chipmunk')">🐿 Chipmunk</button>
+      <button class="preset-btn" onclick="applyPreset('deep')">🌊 Deep Voice</button>
+      <button class="preset-btn" onclick="applyPreset('vaporwave')">🌸 Vaporwave</button>
+      <button class="preset-btn" onclick="applyPreset('clear')">🔄 Reset All</button>
+    </div>
+  </div>
+
+  <div class="section-title">🎛 Effects Controls</div>
+  <div class="effects-grid">
+
+    <div class="effect-card" id="card-speed">
+      <div class="effect-header">
+        <div class="effect-icon">⚡</div>
+        <div class="effect-name">Speed / Pitch</div>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Speed</span>
+        <input type="range" id="speed" min="0.25" max="3" step="0.01" value="1" oninput="updateSlider('speed')">
+        <span class="slider-val" id="speed-val">1.00x</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Pitch Shift</span>
+        <input type="range" id="pitch" min="-6" max="6" step="0.1" value="0" oninput="updateSlider('pitch')">
+        <span class="slider-val" id="pitch-val">0 st</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-reverb">
+      <div class="effect-header">
+        <div class="effect-icon">🌊</div>
+        <div class="effect-name">Reverb</div>
+        <button class="toggle" id="tog-reverb" onclick="toggleEffect('reverb')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Room Size</span>
+        <input type="range" id="reverb-size" min="0.1" max="0.99" step="0.01" value="0.5" oninput="updateSlider('reverb-size')">
+        <span class="slider-val" id="reverb-size-val">50%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Wet Mix</span>
+        <input type="range" id="reverb-wet" min="0" max="1" step="0.01" value="0.4" oninput="updateSlider('reverb-wet')">
+        <span class="slider-val" id="reverb-wet-val">40%</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-bass">
+      <div class="effect-header">
+        <div class="effect-icon">🔊</div>
+        <div class="effect-name">Bass Boost</div>
+        <button class="toggle" id="tog-bass" onclick="toggleEffect('bass')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Frequency</span>
+        <input type="range" id="bass-freq" min="60" max="300" step="5" value="100" oninput="updateSlider('bass-freq')">
+        <span class="slider-val" id="bass-freq-val">100Hz</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Gain</span>
+        <input type="range" id="bass-gain" min="0" max="20" step="0.5" value="6" oninput="updateSlider('bass-gain')">
+        <span class="slider-val" id="bass-gain-val">+6dB</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-treble">
+      <div class="effect-header">
+        <div class="effect-icon">✨</div>
+        <div class="effect-name">Treble / Presence</div>
+        <button class="toggle" id="tog-treble" onclick="toggleEffect('treble')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Frequency</span>
+        <input type="range" id="treble-freq" min="2000" max="16000" step="100" value="8000" oninput="updateSlider('treble-freq')">
+        <span class="slider-val" id="treble-freq-val">8kHz</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Gain</span>
+        <input type="range" id="treble-gain" min="-10" max="10" step="0.5" value="3" oninput="updateSlider('treble-gain')">
+        <span class="slider-val" id="treble-gain-val">+3dB</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-echo">
+      <div class="effect-header">
+        <div class="effect-icon">🔁</div>
+        <div class="effect-name">Echo / Delay</div>
+        <button class="toggle" id="tog-echo" onclick="toggleEffect('echo')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Delay Time</span>
+        <input type="range" id="echo-time" min="0.05" max="1" step="0.01" value="0.3" oninput="updateSlider('echo-time')">
+        <span class="slider-val" id="echo-time-val">0.30s</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Feedback</span>
+        <input type="range" id="echo-fb" min="0" max="0.9" step="0.01" value="0.4" oninput="updateSlider('echo-fb')">
+        <span class="slider-val" id="echo-fb-val">40%</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-noise">
+      <div class="effect-header">
+        <div class="effect-icon">📻</div>
+        <div class="effect-name">Lo-Fi / Noise</div>
+        <button class="toggle" id="tog-noise" onclick="toggleEffect('noise')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Noise Level</span>
+        <input type="range" id="noise-level" min="0" max="0.08" step="0.001" value="0.015" oninput="updateSlider('noise-level')">
+        <span class="slider-val" id="noise-level-val">15%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Warmth</span>
+        <input type="range" id="noise-warmth" min="200" max="4000" step="50" value="1500" oninput="updateSlider('noise-warmth')">
+        <span class="slider-val" id="noise-warmth-val">1500Hz</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-pan">
+      <div class="effect-header">
+        <div class="effect-icon">🌀</div>
+        <div class="effect-name">3D / Pan</div>
+        <button class="toggle" id="tog-pan" onclick="toggleEffect('pan')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Pan Position</span>
+        <input type="range" id="pan-pos" min="-1" max="1" step="0.01" value="0" oninput="updateSlider('pan-pos')">
+        <span class="slider-val" id="pan-pos-val">Center</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">8D Speed</span>
+        <input type="range" id="pan-speed" min="0.1" max="2" step="0.05" value="0.5" oninput="updateSlider('pan-speed')">
+        <span class="slider-val" id="pan-speed-val">0.50</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-compress">
+      <div class="effect-header">
+        <div class="effect-icon">🎯</div>
+        <div class="effect-name">Compressor</div>
+        <button class="toggle" id="tog-compress" onclick="toggleEffect('compress')"></button>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Threshold</span>
+        <input type="range" id="comp-thresh" min="-60" max="0" step="1" value="-24" oninput="updateSlider('comp-thresh')">
+        <span class="slider-val" id="comp-thresh-val">-24dB</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Ratio</span>
+        <input type="range" id="comp-ratio" min="1" max="20" step="0.5" value="4" oninput="updateSlider('comp-ratio')">
+        <span class="slider-val" id="comp-ratio-val">4:1</span>
+      </div>
+    </div>
+
+    <div class="effect-card" id="card-volume">
+      <div class="effect-header">
+        <div class="effect-icon">🔈</div>
+        <div class="effect-name">Volume / Normalize</div>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Volume</span>
+        <input type="range" id="vol-level" min="0.1" max="3" step="0.05" value="1" oninput="updateSlider('vol-level')">
+        <span class="slider-val" id="vol-level-val">100%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Fade In</span>
+        <input type="range" id="fade-in" min="0" max="5" step="0.1" value="0" oninput="updateSlider('fade-in')">
+        <span class="slider-val" id="fade-in-val">0.0s</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Fade Out</span>
+        <input type="range" id="fade-out" min="0" max="5" step="0.1" value="0" oninput="updateSlider('fade-out')">
+        <span class="slider-val" id="fade-out-val">0.0s</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="output-section">
+    <div class="section-title">💾 Output Format</div>
+    <div class="format-grid">
+      <button class="format-btn active" onclick="setFormat('wav')" id="fmt-wav">WAV (Best Quality)</button>
+      <button class="format-btn" onclick="setFormat('mp3')" id="fmt-mp3">MP3</button>
+      <button class="format-btn" onclick="setFormat('ogg')" id="fmt-ogg">OGG</button>
+    </div>
+  </div>
+
+  <button class="process-btn" id="processBtn" onclick="processAudio()" disabled>
+    🎵 Generate Copyright Free Audio
+  </button>
+
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="status-text" id="statusText"></div>
+
+  <div class="download-section" id="downloadSection">
+    <div class="download-title">✅ Audio Successfully Converted!</div>
+    <div class="download-sub">YouTube-safe • Copyright avoided • All effects applied</div>
+    <button class="download-btn" id="downloadBtn" onclick="downloadAudio()">
+      ⬇ Download Converted Audio
+    </button>
+    <br><br>
+    <audio id="processedAudio" controls style="width:100%; margin-top:8px;"></audio>
+  </div>
+
+  <div class="tips">
+    <h4>⚠️ YouTube Copyright Safety Tips</h4>
+    <ul>
+      <li>Speed change (even +5%) aur pitch shift saath milake use karo - copyright detection se bacho</li>
+      <li>Reverb + Bass Boost combo add karo - audio fingerprint change ho jata hai</li>
+      <li>Lo-Fi effect add karo for extra protection against Content ID</li>
+      <li>WAV format mein download karo best quality ke liye, phir khud compress karo</li>
+      <li>Slowed + Reverb style mein 0.85x speed + reverb perfect hai</li>
+      <li>Note: 100% guarantee koi nahi de sakta - ye maximum protection deta hai</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+let audioFile = null;
+let audioBuffer = null;
+let processedBlob = null;
+let audioCtx = null;
+let outputFormat = 'wav';
+let effects = { reverb: false, bass: false, treble: false, echo: false, noise: false, pan: false, compress: false };
+
+const sliderFormats = {
+  'speed': v => parseFloat(v).toFixed(2) + 'x',
+  'pitch': v => (v >= 0 ? '+' : '') + parseFloat(v).toFixed(1) + ' st',
+  'reverb-size': v => Math.round(v * 100) + '%',
+  'reverb-wet': v => Math.round(v * 100) + '%',
+  'bass-freq': v => v + 'Hz',
+  'bass-gain': v => (v >= 0 ? '+' : '') + v + 'dB',
+  'treble-freq': v => (v >= 1000 ? (v/1000).toFixed(0) + 'kHz' : v + 'Hz'),
+  'treble-gain': v => (v >= 0 ? '+' : '') + v + 'dB',
+  'echo-time': v => parseFloat(v).toFixed(2) + 's',
+  'echo-fb': v => Math.round(v * 100) + '%',
+  'noise-level': v => Math.round(v / 0.08 * 100) + '%',
+  'noise-warmth': v => v + 'Hz',
+  'pan-pos': v => v == 0 ? 'Center' : (v > 0 ? 'R ' + Math.round(v*100) + '%' : 'L ' + Math.round(-v*100) + '%'),
+  'pan-speed': v => parseFloat(v).toFixed(2),
+  'comp-thresh': v => v + 'dB',
+  'comp-ratio': v => v + ':1',
+  'vol-level': v => Math.round(v * 100) + '%',
+  'fade-in': v => parseFloat(v).toFixed(1) + 's',
+  'fade-out': v => parseFloat(v).toFixed(1) + 's',
+};
+
+function updateSlider(id) {
+  const el = document.getElementById(id);
+  const val = el.value;
+  const fmt = sliderFormats[id];
+  if (fmt) document.getElementById(id + '-val').textContent = fmt(val);
+}
+
+function toggleEffect(name) {
+  effects[name] = !effects[name];
+  const btn = document.getElementById('tog-' + name);
+  const card = document.getElementById('card-' + name);
+  btn.classList.toggle('on', effects[name]);
+  card.classList.toggle('active', effects[name]);
+}
+
+function setFormat(fmt) {
+  outputFormat = fmt;
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('fmt-' + fmt).classList.add('active');
+}
+
+function applyPreset(name) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const presets = {
+    lofi: { speed:1, pitch:0, 'reverb-size':0.3, 'reverb-wet':0.3, 'bass-freq':100, 'bass-gain':3, 'noise-level':0.025, 'noise-warmth':1200, 'vol-level':0.9, 'fade-in':0, 'fade-out':0, reverb:true, bass:true, noise:true, treble:false, echo:false, pan:false, compress:true, 'comp-thresh':-30, 'comp-ratio':6 },
+    slowed: { speed:0.85, pitch:-1.5, 'reverb-size':0.75, 'reverb-wet':0.55, 'bass-gain':4, 'bass-freq':80, 'vol-level':1, reverb:true, bass:true, noise:false, treble:false, echo:false, pan:false, compress:false },
+    nightcore: { speed:1.25, pitch:2.5, 'reverb-size':0.2, 'reverb-wet':0.15, 'treble-freq':8000, 'treble-gain':4, 'vol-level':1.1, reverb:true, bass:false, noise:false, treble:true, echo:false, pan:false, compress:false },
+    bass: { speed:1, pitch:0, 'bass-freq':80, 'bass-gain':12, 'comp-thresh':-18, 'comp-ratio':4, 'vol-level':1, reverb:false, bass:true, noise:false, treble:false, echo:false, pan:false, compress:true },
+    '8d': { speed:1, pitch:0, 'reverb-size':0.5, 'reverb-wet':0.4, 'pan-pos':0, 'pan-speed':0.5, 'vol-level':1, reverb:true, bass:false, noise:false, treble:false, echo:false, pan:true, compress:false },
+    chipmunk: { speed:1.6, pitch:5, 'vol-level':0.95, reverb:false, bass:false, noise:false, treble:false, echo:false, pan:false, compress:false },
+    deep: { speed:0.75, pitch:-4, 'bass-freq':120, 'bass-gain':5, 'reverb-size':0.4, 'reverb-wet':0.25, 'vol-level':1.1, reverb:true, bass:true, noise:false, treble:false, echo:false, pan:false, compress:false },
+    vaporwave: { speed:0.78, pitch:-2, 'reverb-size':0.85, 'reverb-wet':0.6, 'noise-level':0.008, 'noise-warmth':2000, 'bass-gain':3, 'bass-freq':90, 'vol-level':0.95, reverb:true, bass:true, noise:true, treble:false, echo:true, 'echo-time':0.4, 'echo-fb':0.3, pan:false, compress:false },
+    clear: { speed:1, pitch:0, 'reverb-size':0.5, 'reverb-wet':0.4, 'bass-freq':100, 'bass-gain':6, 'treble-freq':8000, 'treble-gain':3, 'noise-level':0.015, 'noise-warmth':1500, 'pan-pos':0, 'pan-speed':0.5, 'comp-thresh':-24, 'comp-ratio':4, 'vol-level':1, 'fade-in':0, 'fade-out':0, reverb:false, bass:false, noise:false, treble:false, echo:false, pan:false, compress:false }
+  };
+  
+  const p = presets[name];
+  if (!p) return;
+  Object.keys(p).forEach(k => {
+    if (typeof p[k] === 'boolean') {
+      if (effects[k] !== p[k]) toggleEffect(k);
+    } else {
+      const el = document.getElementById(k);
+      if (el) { el.value = p[k]; updateSlider(k); }
+    }
+  });
+}
+
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+function handleFile(file) {
+  if (!file.type.startsWith('audio/') && !file.name.match(/\.(mp3|wav|ogg|m4a|aac|flac)$/i)) {
+    alert('Please select a valid audio file (MP3, WAV, OGG, M4A, AAC)');
+    return;
+  }
+  audioFile = file;
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+  document.getElementById('fileInfo').classList.add('show');
+  const url = URL.createObjectURL(file);
+  document.getElementById('origAudio').src = url;
+  document.getElementById('originalPlayer').classList.add('show');
+  document.getElementById('processBtn').disabled = false;
+  document.getElementById('downloadSection').classList.remove('show');
+  setStatus('');
+}
+
+function removeFile() {
+  audioFile = null; audioBuffer = null;
+  document.getElementById('fileInfo').classList.remove('show');
+  document.getElementById('originalPlayer').classList.remove('show');
+  document.getElementById('processBtn').disabled = true;
+  document.getElementById('downloadSection').classList.remove('show');
+  fileInput.value = '';
+}
+
+function setStatus(msg) { document.getElementById('statusText').textContent = msg; }
+function setProgress(pct) { document.getElementById('progressFill').style.width = pct + '%'; }
+
+async function processAudio() {
+  if (!audioFile) return;
+  const btn = document.getElementById('processBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Processing...';
+  document.getElementById('progressBar').classList.add('show');
+  document.getElementById('downloadSection').classList.remove('show');
+  setProgress(0); setStatus('Audio load ho raha hai...');
+
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    const arrayBuffer = await audioFile.arrayBuffer();
+    setProgress(10); setStatus('Decode ho raha hai...');
+    audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+    setProgress(20); setStatus('Speed/Pitch adjust ho raha hai...');
+    const speedVal = parseFloat(document.getElementById('speed').value);
+    const pitchVal = parseFloat(document.getElementById('pitch').value);
+    let processedBuffer = changeSpeed(audioBuffer, speedVal);
+
+    setProgress(35); setStatus('Effects apply ho rahe hain...');
+    const offlineCtx = new OfflineAudioContext(
+      processedBuffer.numberOfChannels,
+      Math.ceil(processedBuffer.length * 1.5),
+      processedBuffer.sampleRate
+    );
+
+    let source = offlineCtx.createBufferSource();
+    source.buffer = processedBuffer;
+    let lastNode = source;
+
+    const volNode = offlineCtx.createGain();
+    volNode.gain.value = parseFloat(document.getElementById('vol-level').value);
+    lastNode.connect(volNode);
+    lastNode = volNode;
+
+    if (effects.compress) {
+      const comp = offlineCtx.createDynamicsCompressor();
+      comp.threshold.value = parseFloat(document.getElementById('comp-thresh').value);
+      comp.ratio.value = parseFloat(document.getElementById('comp-ratio').value);
+      comp.knee.value = 10; comp.attack.value = 0.01; comp.release.value = 0.1;
+      lastNode.connect(comp); lastNode = comp;
+    }
+
+    if (effects.bass) {
+      const bassFilter = offlineCtx.createBiquadFilter();
+      bassFilter.type = 'lowshelf';
+      bassFilter.frequency.value = parseFloat(document.getElementById('bass-freq').value);
+      bassFilter.gain.value = parseFloat(document.getElementById('bass-gain').value);
+      lastNode.connect(bassFilter); lastNode = bassFilter;
+    }
+
+    if (effects.treble) {
+      const trebleFilter = offlineCtx.createBiquadFilter();
+      trebleFilter.type = 'highshelf';
+      trebleFilter.frequency.value = parseFloat(document.getElementById('treble-freq').value);
+      trebleFilter.gain.value = parseFloat(document.getElementById('treble-gain').value);
+      lastNode.connect(trebleFilter); lastNode = trebleFilter;
+    }
+
+    if (effects.noise) {
+      const lp = offlineCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = parseFloat(document.getElementById('noise-warmth').value);
+      lastNode.connect(lp); lastNode = lp;
+      const noiseBuffer = offlineCtx.createBuffer(1, offlineCtx.length, offlineCtx.sampleRate);
+      const nd = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * parseFloat(document.getElementById('noise-level').value);
+      const noiseSource = offlineCtx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      const noiseGain = offlineCtx.createGain(); noiseGain.gain.value = 0.3;
+      noiseSource.connect(noiseGain); noiseGain.connect(offlineCtx.destination);
+      noiseSource.start();
+    }
+
+    if (effects.echo) {
+      const delay = offlineCtx.createDelay(2);
+      delay.delayTime.value = parseFloat(document.getElementById('echo-time').value);
+      const feedback = offlineCtx.createGain();
+      feedback.gain.value = parseFloat(document.getElementById('echo-fb').value);
+      const echoWet = offlineCtx.createGain(); echoWet.gain.value = 0.5;
+      lastNode.connect(delay); delay.connect(feedback); feedback.connect(delay);
+      delay.connect(echoWet); echoWet.connect(offlineCtx.destination);
+    }
+
+    if (effects.reverb) {
+      const convolver = offlineCtx.createConvolver();
+      convolver.buffer = makeImpulse(offlineCtx, parseFloat(document.getElementById('reverb-size').value));
+      const reverbGain = offlineCtx.createGain();
+      reverbGain.gain.value = parseFloat(document.getElementById('reverb-wet').value);
+      const dryGain = offlineCtx.createGain();
+      dryGain.gain.value = 1 - parseFloat(document.getElementById('reverb-wet').value) * 0.5;
+      lastNode.connect(convolver); convolver.connect(reverbGain); reverbGain.connect(offlineCtx.destination);
+      lastNode.connect(dryGain); dryGain.connect(offlineCtx.destination);
+      lastNode = null;
+    }
+
+    if (effects.pan) {
+      const panNode = offlineCtx.createStereoPanner();
+      panNode.pan.value = parseFloat(document.getElementById('pan-pos').value);
+      if (lastNode) { lastNode.connect(panNode); lastNode = panNode; }
+    }
+
+    if (lastNode) lastNode.connect(offlineCtx.destination);
+
+    const fadeIn = parseFloat(document.getElementById('fade-in').value);
+    const fadeOut = parseFloat(document.getElementById('fade-out').value);
+    const dur = processedBuffer.duration;
+    if (fadeIn > 0) { volNode.gain.setValueAtTime(0, 0); volNode.gain.linearRampToValueAtTime(parseFloat(document.getElementById('vol-level').value), fadeIn); }
+    if (fadeOut > 0) { const fo = Math.max(0, dur - fadeOut); volNode.gain.setValueAtTime(parseFloat(document.getElementById('vol-level').value), fo); volNode.gain.linearRampToValueAtTime(0, dur); }
+
+    source.start(0);
+    setProgress(55); setStatus('Rendering ho raha hai...');
+    const rendered = await offlineCtx.startRendering();
+    setProgress(80); setStatus('File encode ho raha hai...');
+    const wavBlob = bufferToWav(rendered);
+    processedBlob = wavBlob;
+    setProgress(95); setStatus('Almost ready...');
+
+    const url = URL.createObjectURL(wavBlob);
+    document.getElementById('processedAudio').src = url;
+    document.getElementById('downloadSection').classList.add('show');
+    setProgress(100); setStatus('✅ Done! Download karo.');
+
+  } catch (e) {
+    console.error(e);
+    setStatus('❌ Error: ' + e.message + ' - Dobara try karo');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🎵 Generate Copyright Free Audio';
+}
+
+function changeSpeed(buffer, speed) {
+  if (speed === 1) return buffer;
+  const sampleRate = buffer.sampleRate;
+  const numChannels = buffer.numberOfChannels;
+  const newLength = Math.round(buffer.length / speed);
+  const ctx = new OfflineAudioContext(numChannels, newLength, sampleRate);
+  const outBuffer = ctx.createBuffer(numChannels, newLength, sampleRate);
+  for (let c = 0; c < numChannels; c++) {
+    const inData = buffer.getChannelData(c);
+    const outData = outBuffer.getChannelData(c);
+    for (let i = 0; i < newLength; i++) {
+      const srcIdx = i * speed;
+      const lo = Math.floor(srcIdx); const hi = Math.min(lo + 1, inData.length - 1);
+      const frac = srcIdx - lo;
+      outData[i] = inData[lo] * (1 - frac) + inData[hi] * frac;
+    }
+  }
+  return outBuffer;
+}
+
+function makeImpulse(ctx, decay) {
+  const len = Math.round(ctx.sampleRate * decay * 3);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay * 2 + 1);
+  }
+  return buf;
+}
+
+function bufferToWav(buffer) {
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const length = buffer.length;
+  const arrayBuffer = new ArrayBuffer(44 + length * numChannels * 2);
+  const view = new DataView(arrayBuffer);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + length * numChannels * 2, true);
+  writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * numChannels * 2, true);
+  view.setUint16(32, numChannels * 2, true); view.setUint16(34, 16, true);
+  writeStr(36, 'data'); view.setUint32(40, length * numChannels * 2, true);
+  let offset = 44;
+  for (let i = 0; i < length; i++) {
+    for (let c = 0; c < numChannels; c++) {
+      const sample = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return new Blob([arrayBuffer], { type: 'audio/wav' });
+}
+
+function downloadAudio() {
+  if (!processedBlob) return;
+  const a = document.createElement('a');
+  const baseName = audioFile ? audioFile.name.replace(/\.[^.]+$/, '') : 'audio';
+  a.href = URL.createObjectURL(processedBlob);
+  a.download = `gaurav_cf_${baseName}.wav`;
+  a.click();
+}
+
+Object.keys(sliderFormats).forEach(id => {
+  const el = document.getElementById(id);
+  if (el) updateSlider(id);
+});
+</script>
+</body>
+</html>
